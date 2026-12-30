@@ -152,15 +152,20 @@ header{position:absolute;left:26px;top:19px;right:26px;height:60px;display:flex;
 .plateShadow{position:absolute;left:503px;top:383px;width:440px;height:150px;background:radial-gradient(ellipse,#411126db 10%,#38102b91 56%,transparent 71%)}
 #cookfield{top:266px;left:510px;width:420px;height:315px;animation:drop .36s ease-out;z-index:2}
 #food{display:block;position:relative;width:100%;height:100%;filter:drop-shadow(0 9px 2px #3411275f)}
-#food:hover{transform:translateY(-5px);filter:drop-shadow(0 9px 5px #28132b77) brightness(1.02)}
+#food:hover:not(:disabled){transform:translateY(-5px);filter:drop-shadow(0 9px 5px #28132b77) brightness(1.02)}
 #food.guided{outline:0!important}
+#portion,#turnModel{position:absolute;inset:0;pointer-events:none;transform-origin:50% 174px}
+#turnModel,.turning #portion .dish{display:none}
+.turning #cookfield{z-index:22}
+.turning #turnModel{display:block}
+.turning #food{animation:none;filter:drop-shadow(0 3px 0 #341127be) drop-shadow(0 -2px 0 #341127a0)}
 #food .dish{position:absolute;inset:0}
-#food .dish:first-child{background-image:url(assets/raw.png)}
+#portion .dish:first-child{background-image:url(assets/raw.png)}
 #spatula{position:absolute;left:-25px;top:225px;width:270px;height:24px;background:#b6b0c7;border:4px solid var(--ink);box-shadow:inset 0 5px #fff8de,inset 0 -5px #756f93;transform:rotate(-32deg);opacity:0;pointer-events:none}
 #spatula:before{content:"";position:absolute;width:135px;height:26px;left:-28px;top:-8px;background:#c54c31;border:4px solid var(--ink);box-shadow:inset 0 6px #ffa452,inset 0 -7px #8a2b2c}
 #spatula i{position:absolute;left:212px;top:-27px;width:127px;height:76px;background:#b9b4cb;box-shadow:inset 0 7px #eee7f1,inset 0 -8px #847792;border:4px solid var(--ink);border-radius:15px 7px 7px 15px}
 #spatula i:after{content:"";position:absolute;inset:14px 19px;background:repeating-linear-gradient(#665578 0 6px,transparent 6px 16px)}
-#sprinkles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#sprinkles{position:absolute;inset:0;overflow:hidden;pointer-events:none;transform-origin:top}
 #sprinkles i{position:absolute;height:5px;box-shadow:1px 2px 0 #4312248f}
 #over,#pressHint{position:absolute;left:50%;transform:translateX(-50%);z-index:4;border-radius:6px;border:3px solid var(--ink);padding:5px 14px;text-shadow:1px 2px #311431;pointer-events:none;white-space:nowrap}
 #pressHint{top:561px;left:1248px;background:#d0dcf3;color:#294273;font-size:19px;text-shadow:none;border:2px solid #4866a2;padding:2px 14px}

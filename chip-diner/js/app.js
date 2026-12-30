@@ -11,7 +11,7 @@
  const flag=(id,cl,v)=>$(id)?.classList.toggle(cl,!!v);
  const pct=x=>x.toFixed(2)+'%';
  const SAVE='ChipDiner:1',OPT='ChipDiner:options';
- let noStore=false,game=null,home=true,popup='',page=0,tab=0,selected=-1,backTo='',messageTimer,oldSide,validLast=false,hotLast=false;
+ let noStore=false,game=null,home=true,popup='',page=0,tab=0,selected=-1,backTo='',messageTimer,turn=null,validLast=false,hotLast=false;
  let lastTime=performance.now(),savedAt=lastTime,toastText='',toastTime=0,ledger=0;
  const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
  const write=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch{noStore=true}};
@@ -31,6 +31,7 @@
  }
  function hint(s){toastText=s;toastTime=performance.now()+1950}
  function render(){
+   turn=null;scene.classList.remove('turning');
    Sound.heat(0);popup='';modal.innerHTML='';modal.className='';scene.inert=false;
    frame.className=(home?'home':game.phase)+(opt.reduce?' reduce':'');
    document.body.classList.toggle('inside',!home);
@@ -121,7 +122,14 @@
         <div class="timebar"><i id="timeLeft"></i></div>
       </div>
     </section>
-    <div id="cookfield"><div id="spatula"><i></i></div><button id="food" data-action="food" aria-label="${q.press>=0?'压烤食材':'翻面'}">${dish(q.item,420)}${dish(q.item,420)}<span id="sprinkles"></span></button></div>
+    <div id="cookfield">
+     <div id="spatula"><i></i></div>
+     <button id="food" data-action="food" aria-label="${q.press>=0?'压烤食材':'翻面'}">
+      <span id="portion">${dish(q.item,420)}${dish(q.item,420)}
+       <canvas id="turnModel" width="420" height="315" aria-hidden="true"></canvas><span id="sprinkles"></span>
+      </span>
+     </button>
+    </div>
     <div id="pressHint"></div>
     <div class="minirow"><div id="chain">${I('bolt',22)} 连击 × ${g.run.streak}</div><div id="rate"></div>
       ${btn('retry',I('reset',18)+' 重做','tiny','更换食材，耐心不会重置',q.tutor)}</div>
@@ -137,7 +145,7 @@
       ${btn('serve',I('serve',43)+'<b>出餐</b>'+key('回车'),'button gold action')}
     </div>
     <div id="over"></div>`;
-   oldSide=q.side;hotLast=false;validLast=K.inZone(q);toastTime=0;
+   hotLast=false;validLast=K.inZone(q);toastTime=0;
    seasonFX();update(true);
  }
  function seasonFX(){
@@ -188,19 +196,12 @@
  }
  function control(key){return scene.querySelector('[data-action="'+key+'"]')}
  function update(silent=false){
-   const g=game,q=g.q,s=q.side,h=q.temp,v=q.sides[s],z=K.inZone(q),ready=K.inZone(q,1-s)&&z;
-   const target=q.targets[s],ideal=Math.abs(h-target)<=K.span(g),pre=K.prediction(q),cut=K.cutoff(g);
+   const g=game,q=g.q,s=q.side,visible=turn?.visible??s,h=q.temp,z=K.inZone(q),ready=K.inZone(q,1-s)&&z;
+   const target=q.targets[visible],ideal=Math.abs(h-target)<=K.span(g),pre=K.prediction(q),cut=K.cutoff(g);
    const danger=h>cut-2,freeze=q.lock>0;
    if(!silent&&z&&!validLast)Sound.cue('ready');
    if(!silent&&danger&&!hotLast)Sound.cue('warn');
    validLast=z;hotLast=danger;
-   if(s!==oldSide){
-     oldSide=s;
-     if(!opt.reduce){
-       $('food').animate([{translate:'0 0',rotate:'0deg'},{translate:'0 -68px',rotate:'-8deg',offset:.45},{translate:'0 0',rotate:'0deg'}],{duration:360,easing:'ease-out'});
-       $('spatula').animate([{transform:'translate(-130px,130px) rotate(-48deg)',opacity:0},{transform:'translate(0,0) rotate(-32deg)',opacity:1,offset:.28},{transform:'translate(25px,-75px) rotate(-55deg)',opacity:1,offset:.54},{transform:'translate(-100px,85px) rotate(-30deg)',opacity:0}],{duration:335,easing:'ease-out'});
-     }
-   }
    txt('temperature',Math.round(h));txt('expect','趋向 '+pre+'°');
    txt('status',freeze?'保护中':danger?'过热！':ideal?'火力正好':h<target?'正在升温':pre<h?'正在降温':'温度偏高');
    if(!freeze&&!danger&&!ideal&&h<target-K.span(g)&&pre<=target-K.span(g))txt('status',q.running?'温度偏低':'待机');
@@ -213,8 +214,9 @@
    $('glow').style.opacity=Math.min(.93,Math.max(0,(h-52)/108));
    for(let i=0;i<2;i++){
      const x=q.sides[i];
-     flag('row'+i,'active',i===s);flag('row'+i,'done',K.inZone(q,i));flag('row'+i,'past',x>q.goal[i]+q.tol);
-     flag('heat'+i,'current',i===s);
+     const current=i===visible;
+     flag('row'+i,'active',current);flag('row'+i,'done',K.inZone(q,i));flag('row'+i,'past',x>q.goal[i]+q.tol);
+     flag('heat'+i,'current',current);
      $('prog'+i).style.width=pct(x);$('needle'+i).style.left=pct(x);
      txt('val'+i,Math.floor(x)+'%');
    }
@@ -231,26 +233,26 @@
    txt('remaining',q.tutor?'不限时':Math.ceil(left)+' s');
    $('timeLeft').style.width=pct(q.tutor?100:left/q.limit*100);
    flag('timeLeft','low',!q.tutor&&left<10);
-   control('flip').disabled=!q.running||q.tutor&&(q.side===1||!z);
-   $('food').disabled=q.press<0?control('flip').disabled:!q.running||q.pin!==0;
-   control('serve').disabled=!q.running||q.tutor&&(!ready||!K.clean(q));
+   const lifting=turn&&!turn.touching;
+   control('flip').disabled=!!turn||!q.running||q.tutor&&(q.side===1||!z);
+   $('food').disabled=q.press<0?control('flip').disabled:lifting||!q.running||q.pin!==0;
+   control('serve').disabled=lifting||!q.running||q.tutor&&(!ready||!K.clean(q));
    control('retry').disabled=q.tutor||!q.running;
    const p=q.press;
    txt('pressHint',p<0?'':q.pin===1?'压烤成功 +8':q.pin?'没有压准':(p?'B':'A')+' 面蓝区 · 按 F 压烤');
    flag('pressHint','pressNow',K.inPress(q)&&!q.pin);
    txt('over',freeze?'过热保护　'+Math.ceil(q.lock)+'s':danger?'过热！请立即降温':'');
-   const t=Math.min(1,v/q.goal[s]),burn=Math.max(0,(v-83)/17);
-   const raw=$('food').firstChild,cooked=raw.nextElementSibling;
-   raw.style.opacity=Math.max(0,Math.min(1,2.1-2.6*t));
-   cooked.style.opacity=Math.max(0,Math.min(1,1.85*t-.32));
-   cooked.style.filter=`brightness(${(1.18-.18*t-.8*burn).toFixed(2)}) saturate(${(1-.65*burn).toFixed(2)})`;
+   const look=dishLook(q,s),raw=$('portion').firstElementChild,cooked=raw.nextElementSibling;
+   raw.style.opacity=look.raw;
+   cooked.style.opacity=look.cooked;
+   cooked.style.filter=look.filter;
    const [line,focus]=advice(q);
-   txt('line',!q.tutor&&!opt.guide&&g.deal!==7&&!danger&&!freeze&&performance.now()>=toastTime?C.people[q.who].hello:line);
+   if(visible===s)txt('line',!q.tutor&&!opt.guide&&g.deal!==7&&!danger&&!freeze&&performance.now()>=toastTime?C.people[q.who].hello:line);
    const newFocus=q.tutor||opt.guide||g.deal===7?focus:null;
    const guided=scene.querySelector('.guided');
    const nextButton=newFocus==='press'?$('food'):newFocus?control(newFocus):null;
    if(guided!==nextButton){guided?.classList.remove('guided');nextButton?.classList.add('guided')}
-   if(!silent)Sound.heat(q.running&&!freeze?(h-63)/61:0);
+   if(!silent)Sound.heat(q.running&&!freeze&&!turn?.airborne?(h-63)/61:0);
  }
 
  function result() {
@@ -498,6 +500,7 @@
    }
    if(g.phase!=='cook')return;
    const q=g.q;
+   if(turn&&(act==='flip'||!turn.touching&&(act==='serve'||act==='press')))return;
    if(act==='yes'){
      dialog('');
      if(arg==='retry'){K.retry(g);render();return}
@@ -524,7 +527,10 @@
        else {Sound.cue('miss');hint('错过蓝区，下一单再试吧！')}
      }else if(q.pin===0)hint('压烤标记在另一面。');
    }
-   if(act==='flip'&&K.flip(g)){Sound.cue('flip');toastTime=0}
+   if(act==='flip'&&K.flip(g)){
+     if(!opt.reduce)turn=startFlip(q);
+     Sound.cue('flip');toastTime=0;
+   }
    update();save();
  }
  document.addEventListener('pointerdown',Sound.unlock,{once:true});
@@ -566,7 +572,13 @@
    const dt=Math.min(.25,(now-lastTime)/1000);lastTime=now;
    if(!home&&!popup&&!document.hidden){
      if(game.phase==='cook'){
-       K.tick(game,dt);
+       // No heat or patience penalty while the food is off the plate.
+       if(!turn||turn.touching)K.tick(game,dt);
+       if(turn){
+         const side=turn.visible,contact=turn.touching;
+         if(!turn.step(Math.min(.05,dt),opt.reduce))turn=null;
+         if(!turn||turn.visible!==side||turn.touching!==contact)lastPaint=-Infinity;
+       }
        if(game.phase==='result')complete();
        else if((game.q.running||toastTime)&&now-lastPaint>33){update();lastPaint=now;if(toastTime<now)toastTime=0}
        if(now-savedAt>1700&&game.q.running)save();
