@@ -46,7 +46,9 @@ const startFlip = (()=>{
   function texture(item,look){
     const tile=document.createElement('canvas');
     tile.width=420;tile.height=315;
-    const ctx=tile.getContext('2d');
+    // Keep both textures and the strip rasteriser on the same CPU path.
+    // Each frame reads hundreds of 2px strips from these two small tiles.
+    const ctx=tile.getContext('2d',{willReadFrequently:true});
     ctx.imageSmoothingEnabled=false;
     for(const img of [raw,seared]){
       if(!img.naturalWidth)continue;
@@ -59,7 +61,7 @@ const startFlip = (()=>{
   }
   function model(q,canvas,seasoning){
     const [depth,far,near]=cuts[q.item],centre=174,axis=centre-depth/2;
-    const ctx=canvas.getContext('2d'),columns=[];
+    const ctx=canvas.getContext('2d',{willReadFrequently:true}),columns=[];
     const first=texture(q.item,dishLook(q,1-q.side)),second=texture(q.item,dishLook(q,q.side));
     ctx.imageSmoothingEnabled=false;
     for(let x=0;x<420;x+=2){

@@ -155,10 +155,12 @@ header{position:absolute;left:26px;top:19px;right:26px;height:60px;display:flex;
 #food:hover:not(:disabled){transform:translateY(-5px);filter:drop-shadow(0 9px 5px #28132b77) brightness(1.02)}
 #food.guided{outline:0!important}
 #portion,#turnModel{position:absolute;inset:0;pointer-events:none;transform-origin:50% 174px}
+#portion{will-change:transform}
+#spatula,.plateShadow,.speech{will-change:transform,opacity}
 #turnModel,.turning #portion .dish{display:none}
 .turning #cookfield{z-index:22}
 .turning #turnModel{display:block}
-.turning #food{animation:none;filter:drop-shadow(0 3px 0 #341127be) drop-shadow(0 -2px 0 #341127a0)}
+.turning #food{animation:none;transition:none;filter:drop-shadow(0 3px 1px #3411279e)}
 #food .dish{position:absolute;inset:0}
 #portion .dish:first-child{background-image:url(assets/raw.png)}
 #spatula{position:absolute;left:-25px;top:225px;width:270px;height:24px;background:#b6b0c7;border:4px solid var(--ink);box-shadow:inset 0 5px #fff8de,inset 0 -5px #756f93;transform:rotate(-32deg);opacity:0;pointer-events:none}
