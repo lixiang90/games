@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100e26">
+  <meta name="description" content="像素游戏厅，在线游玩《芯火食堂》《落日航线》和《衔月之蛇》。">
+  <title>像素游戏厅 · 游戏列表</title>
+  <link rel="icon" href="./arcade/gamepad.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./arcade/style.css">
+  <script src="./arcade/lobby.js" defer></script>
+</head>
+<body>
+  <div class="night" aria-hidden="true">
+    <canvas id="sky"></canvas>
+    <canvas id="city"></canvas>
+  </div>
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="heart" viewBox="0 0 15 13">
+      <path fill="#bc366b" d="M2 1h4v1h1v1h1V2h1V1h4v1h1v1h1v4h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H6v-1H5v-1H4v-1H3V9H2V8H1V7H0V3h1V2h1z"/>
+      <path fill="#ff6684" d="M2 0h4v1h1v1h1V1h1V0h4v1h1v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H8v1H7v-1H6v-1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z"/>
+      <path fill="#ffb6bc" d="M2 1h3v1H3v2H2z"/>
+    </symbol>
+    <symbol id="spark" viewBox="0 0 13 15">
+      <path fill="currentColor" d="M6 0h1v3h1v2h2v1h3v3h-3v1H8v2H7v3H6v-3H5v-2H3V9H0V6h3V5h2V3h1z"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 12 14">
+      <path fill="currentColor" d="M1 0h2v1h2v2h2v1h2v2h2v2H9v2H7v1H5v2H3v1H1z"/>
+    </symbol>
+  </svg>
+  <header>
+    <div class="identity"><img width="44" height="33" src="./arcade/gamepad.svg" alt="">像素游戏厅</div>
+    <div class="tools">
+      <div class="lives" aria-hidden="true"><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg></div>
+      <a class="repo" href="https://github.com/lixiang90/games" target="_blank" rel="noopener noreferrer" aria-label="打开游戏厅的 GitHub 仓库（新标签页）">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1a4.7 4.7 0 0 1 1.2 3.2c0 4.5-2.8 5.5-5.4 5.8.4.3.8 1 .8 2.1v3.5c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <h1><svg aria-hidden="true"><use href="#spark"/></svg>选择游戏<svg aria-hidden="true"><use href="#spark"/></svg></h1>
+      <div class="subtitle" lang="en" aria-hidden="true">SELECT GAME</div>
+    </div>
+    <ul class="games" aria-label="游戏列表">
+      <li>
+        <a class="game diner" href="./chip-diner/" aria-labelledby="diner-title" aria-describedby="diner-intro">
+          <div class="cover"><img src="./chip-diner/assets/cover.png" alt="" fetchpriority="high"></div>
+          <div class="info">
+            <div class="label"><h2 id="diner-title">芯火食堂</h2><span>模拟经营</span></div>
+            <p id="diner-intro">用 CPU 当煎台，开关程序掌握火候，经营一间深夜食堂。</p>
+            <span class="launch"><svg aria-hidden="true"><use href="#play"/></svg>进入游戏</span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="game relay" href="./sunset-relay/" aria-labelledby="relay-title" aria-describedby="relay-intro">
+          <div class="cover"><img src="./arcade/sunset-relay.png" alt=""></div>
+          <div class="info">
+            <div class="label"><h2 id="relay-title">落日航线</h2><span>飞行射击</span></div>
+            <p id="relay-intro">驾驶雨燕号穿过弹幕，追寻一封从消失的城市寄来的信。</p>
+            <span class="launch"><svg aria-hidden="true"><use href="#play"/></svg>进入游戏</span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="game moon" href="./mooncoil/" aria-labelledby="moon-title" aria-describedby="moon-intro">
+          <div class="cover"><img src="./arcade/mooncoil.png" alt=""></div>
+          <div class="info">
+            <div class="label"><h2 id="moon-title">衔月之蛇</h2><span>地牢冒险</span></div>
+            <p id="moon-intro">化身小白蛇，吞食月屑，在地牢里用蛇身围困异兽。</p>
+            <span class="launch"><svg aria-hidden="true"><use href="#play"/></svg>进入游戏</span>
+          </div>
+        </a>
+      </li>
+    </ul>
+    <div class="keys" aria-label="键盘操作">
+      <span><kbd>←</kbd><kbd>→</kbd>选择游戏</span>
+      <span><kbd>Enter</kbd>进入游戏</span>
+    </div>
+  </main>
+</body>
+</html>

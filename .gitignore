@@ -1,0 +1,5 @@
+# Local offline bundles
+*.zip
+*.log
+.DS_Store
+Thumbs.db
