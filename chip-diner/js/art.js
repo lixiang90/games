@@ -123,7 +123,7 @@ const Art=(()=>{
         for(let i=0;i<16;i++){ctx.fillStyle=i%3?'#ffe19c':'#52fff0';ctx.fillRect(x+i*12+6,225,8,5)}
       }
       ctx.restore();
-      if(q.temp>58) {
+      if(q.temp>58&&!q.off&&q.prep?.[q.stage]==null) {
         const heat=Math.min(1,(q.temp-58)/66);
         for(let i=0;i<26;i++){
           const y=(t*(63+i%5*14)+i*21)%134;
