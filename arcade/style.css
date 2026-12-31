@@ -12,7 +12,7 @@
   color-scheme: dark;
   --pixel: Pixel, PixelSC, "Microsoft YaHei", sans-serif;
   --frame: #100d23;
-  --width: min(91vw, 160vh, 1460px);
+  --width: min(94vw, 1610px);
 }
 * { box-sizing: border-box }
 body, h1, h2, ul, p { margin: 0 }
@@ -110,10 +110,15 @@ h1 svg:first-child { margin-right: .1em }
   display: grid;
   list-style: none;
   padding: 0;
-  grid-template-columns: repeat(4, minmax(0,1fr));
-  gap: clamp(21px, 2.1vw, 34px);
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  gap: clamp(18px, 1.58vw, 28px);
 }
 .games li { min-width: 0; display: flex }
+.ore {
+  --accent: #7cc4ff; --bright: #bbecff; --shade: #3d82cb;
+  --art-width: 100%; --art-y: 0%;
+}
+.ore .cover img { image-rendering: auto; width: 100%; height: 100%; object-fit: cover; object-position: center }
 .rush {
   --accent: #a4ea76; --bright: #dff9a4; --shade: #6ab349;
   --art-width: 137%; --art-y: 0%;
@@ -234,7 +239,7 @@ kbd {
 kbd+kbd { margin-left: 5px }
 kbd:last-of-type { margin-right: 10px }
 @media (min-width:900px) and (max-height:850px) {
-  :root { --width: min(92vw, max(157vh,1050px)) }
+  :root { --width: min(94vw, max(190vh,1150px)) }
   header { padding-block: 14px }
   main { padding-block: 24px 36px }
   .heading { gap: 11px; margin-bottom: 29px }
@@ -244,7 +249,7 @@ kbd:last-of-type { margin-right: 10px }
   .keys { margin-top: 37px }
 }
 @media (min-width:900px) and (max-height:660px) {
-  :root { --width: min(92vw, 1160px) }
+  :root { --width: min(94vw, 1240px) }
   main { justify-content: flex-start }
   .cover { aspect-ratio: 1.52 }
 }
@@ -253,9 +258,11 @@ kbd:last-of-type { margin-right: 10px }
   .info { padding-inline: 8px }
   .label span { padding-inline: 5px }
 }
-@media (min-width:900px) and (max-width:1099px) {
-  :root { --width: min(80vw,760px) }
-  .games { grid-template-columns: repeat(2, minmax(0,1fr)) }
+@media (min-width:900px) and (max-width:1199px) {
+  :root { --width: min(93vw,1000px) }
+  .games { grid-template-columns: repeat(6, minmax(0,1fr)); row-gap: 30px }
+  .games li { grid-column: span 2 }
+  .games li:nth-child(4) { grid-column: 2 / span 2 }
   .cover { aspect-ratio: 1.72 }
   .keys { display: none }
 }
@@ -305,7 +312,7 @@ kbd:last-of-type { margin-right: 10px }
   .game:focus-visible { outline-color: Highlight }
   .launch { border: 1px solid ButtonText }
 }
-/* Keep all four cabinet titles and their genre tags on one line. */
+/* Keep cabinet titles and their genre tags on one line. */
 .label { container-type: inline-size }
 .label h2 { font-size: clamp(19px, 11cqi, 33px); letter-spacing: 0; white-space: nowrap }
 .label span { font-size: clamp(12px, 6.4cqi, 17px); padding-inline: 5px; white-space: nowrap }

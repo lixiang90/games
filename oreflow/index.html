@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#edf2f5">
+<meta name="description" content="在开放的方格世界采集资源，布置传送带、熔炉与精密产线。从第一块铁锭，到第一颗人造卫星。">
+<title>矿流工坊 · OREFLOW</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="开放工厂地图"></canvas>
+<header>
+  <div class="group panel identity">
+    <img src="assets/mark.svg" alt=""><div class="title">矿流工坊<small>OREFLOW</small></div>
+    <span class="sep"></span>
+    <div id="speed" class="row"></div>
+  </div>
+  <div class="group nav">
+    <div class="panel group" id="menus"></div><div class="panel group" id="utilities"></div>
+  </div>
+</header>
+<aside id="goal" class="panel"></aside>
+<aside id="side" class="panel" hidden></aside>
+<section id="map" class="panel">
+  <canvas id="mini" width="384" height="206" title="点按移动视野，M 打开勘探地图"></canvas>
+  <div class="row" id="zoom"></div>
+</section>
+<div id="hints"></div>
+<div id="dock">
+  <div id="context"></div><nav id="bar" class="panel" aria-label="建造工具"></nav>
+</div>
+<div id="fly" class="panel" hidden></div>
+<div id="tooltip" hidden></div>
+<div id="alerts" role="status"></div>
+<div id="overlay" hidden></div>
+<input id="upload" type="file" accept=".json,application/json" hidden>
+<noscript>请启用 JavaScript 后进入工坊。</noscript>
+<script src="js/catalog.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/art.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/build.js"></script>
+<script src="js/example.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
