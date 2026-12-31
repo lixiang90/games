@@ -1,0 +1,50 @@
+'use strict';
+(()=>{
+  const shapes={
+    orbit:'M6 7.5a7 7 0 1 1 0 9 7 7 0 0 1 0-9M5 10C-5 18 4 21 15 14S23 2 15 6',
+    map:'M2 6L8 3 16 6 22 3V18L16 21 8 18 2 21ZM8 3V18M16 6V21',
+    book:'M2 4Q7 2 12 6Q17 2 22 4V20Q17 18 12 22Q7 18 2 20ZM12 6V21M5 8L9 9M5 12L9 13M15 9L19 8',
+    menu:'M4 6H20M4 12H20M4 18H20',sound:'M2 9H6L12 4V20L6 15H2ZM16 8Q20 12 16 16M19 5Q26 12 19 19',
+    mute:'M2 9H6L12 4V20L6 15H2ZM16 9L22 15M16 15L22 9',
+    settings:'M9 3L10 1H14L15 4 18 5 21 5 23 9 21 11V13L23 15 21 19 18 19 15 20 14 23H10L9 20 6 19 3 19 1 15 3 13V11L1 9 3 5 6 5ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+    help:'M22 12A10 10 0 1 1 2 12 10 10 0 1 1 22 12M9 9a3 3 0 1 1 5 2L12 13V14M12 17v.2',
+    close:'M5 5L19 19M5 19L19 5',arrow:'M4 12H20M14 6L20 12 14 18',downArrow:'M5 9L12 16 19 9',check:'M4 11L10 17 21 6',plus:'M12 5V19M5 12H19',
+    expand:'M9 3H3V9M15 3H21V9M9 21H3V15M15 21H21V15',lock:'M5 10H19V21H5ZM8 10V7a4 4 0 0 1 8 0V10M12 14V17',
+    log:'M4 6H17M4 12H14M4 18H12M16 16L19 19 22 16',
+    wave:'M1 12H6L9 4 14 20 17 12H23',money:'M2 12L7 5H17L22 12 17 19H7ZM7 12L12 8 17 12 12 16Z',
+    hp:'M12 21L3 12A5.5 5.5 0 1 1 12 6 5.5 5.5 0 1 1 21 12Z',atk:'M6 14L17 3H21V7L10 18ZM4 12L12 20M3 21L8 16',
+    armor:'M12 2L21 6V11Q21 18 12 22 3 18 3 11V6ZM12 6V18',crit:'M12 2V8M12 16V22M2 12H8M16 12H22M20 12A8 8 0 1 1 4 12 8 8 0 1 1 20 12',
+    bolt:'M13 2L3 14H11L10 22 21 9H13Z',echo:'M12 1L15 9 22 12 15 15 12 23 9 15 2 12 9 9Z',
+    retry:'M3 9A9.5 9.5 0 1 1 3 16M3 3V9H9M12 6V12L16 14',
+    bag:'M4 7H20L22 21H2ZM8 7V5A4 4 0 0 1 16 5V7M9 13H15M12 10V16',
+    nav:'M12 2L22 21 12 17 2 21ZM12 8V13',
+    pack:'M3 7H21V21H3ZM8 7V3H16V7M9 14H15M12 11V17',
+    base:'M4 22V3H18L15 8 18 13H4',fight:'M4 3L8 4 18 15 15 18 4 7ZM13 20L20 13M17 17L21 21M14 9L18 4 22 3 21 7 16 12M4 14L10 20M7 17L3 21M9 15L11 13',
+    elite:'M3 7L8 10 12 3 16 10 21 7 19 17H5ZM6 21H18M12 12V14',
+    boss:'M6 19L3 15V9L7 5H17L21 9V15L18 19H16V22H8V19ZM6 8L1 5V1M18 8L23 5V1M7 12L10 14H7ZM17 12L14 14H17ZM12 18V21',
+    heal:'M9 3H15V9H21V15H15V21H9V15H3V9H9Z',chest:'M3 11V7L6 4H18L21 7V11M3 11H21V20H3ZM9 11V14H15V11M7 4V10M17 4V10',
+    event:'M7 8Q7 3 12 3T17 8Q17 11 14 12T12 15M12 20v.4',
+    shop:'M3 11L5 4H19L21 11Q19 15 15 12Q12 15 9 12Q5 15 3 11M5 13V20H19V13M9 20V16H14V20M10 4L9 11M14 4L15 11',
+    relic:'M12 2L21 9 12 22 3 9ZM3 9H21M12 2L8 9 12 22 16 9Z',
+    fork:'M12 21V14L5 7M5 12V5H12M12 14L19 7M12 5H19V12',up:'M5 13L12 6 19 13M5 20L12 13 19 20',
+    down:'M5 4L12 11 19 4M5 11L12 18 19 11',salvage:'M4 11L10 17 21 6',
+    forge:'M20 8Q22 14 14 14L7 21 3 17 10 10Q9 2 16 3L13 7 16 10Z',bet:'M2 9L8 3H16L22 9 12 21ZM2 9H22M8 3L6 9 12 21 18 9 16 3',
+    rail:'M4 21L17 8M3 15L13 5M10 21L20 11M15 3L22 2 21 9',fire:'M12 22C-3 19 9 7 8 6L11 10Q15 5 13 2C23 9 23 20 12 22ZM12 21Q8 18 13 14L15 19Z',
+    disrupt:'M8 8Q4 12 8 16M16 8Q20 12 16 16M5 4Q-3 12 5 20M19 4Q27 12 19 20M12 11V13',
+    burst:'M12 1L14 8 21 3 16 10 23 12 16 14 21 21 14 16 12 23 10 16 3 21 8 14 1 12 8 10 3 3 10 8Z',
+    dice:'M12 2L22 7V17L12 22 2 17V7ZM2 7L12 12 22 7M12 12V22M12 7v.2M6 12v.2M8 16v.2M16 16v.2M19 12v.2',
+    save:'M4 3H17L21 7V21H3V3ZM7 3V9H16V3M8 21V14H16V21',
+    download:'M12 3V16M6 10L12 16 18 10M3 16V21H21V16',upload:'M12 16V3M6 9L12 3 18 9M3 16V21H21V16'
+  };
+  shapes.guard=shapes.elite;shapes.supply=shapes.pack;shapes.bio=shapes.hp;shapes.gun=shapes.atk;
+  const svg=(k,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k==='event'?3:2}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${shapes[k]||shapes.echo}"/></svg>`;
+  const paths={};
+  function icon(c,k,x,y,d,col){
+    c.save();c.translate(x-d/2,y-d/2);c.scale(d/24,d/24);
+    c.strokeStyle=col;c.lineWidth=k==='event'?3.6:2.35;c.lineJoin='round';c.lineCap='round';
+    const p=paths[k]??=new Path2D(shapes[k]||shapes.echo);
+    if(['heal','fight','elite','guard','chest','relic','boss'].includes(k)){c.fillStyle=col+'36';c.fill(p)}
+    c.stroke(p);c.restore();
+  }
+  Object.assign(Star,{svg,icon});
+})();
