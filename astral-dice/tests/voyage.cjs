@@ -1,7 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict');
 require('../js/data.js');
+require('../js/routes.js');
+require('../js/techniques.js');
 require('../js/engine.js');
+require('../js/story.js');
 const A=Star;
 function actionIndex(s,mode=1){
   const b=s.battle,m=A.intent(s),skills=A.actions.map((_,i)=>A.skill(s,i));

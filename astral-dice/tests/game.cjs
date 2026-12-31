@@ -96,7 +96,7 @@ test('All locations, shortcuts, encounters and event options remain reachable',(
     }
     if(s.battle)assert(s.battle.energy>=0&&s.battle.energy<=6&&s.echo>=0&&s.echo<=8);
   });
-  assert.equal(boards.size,4);
+  assert(boards.size>=12);
   for(const k of ['fork','event','shop','down','heal','chest','relic','forge','bet'])assert(seen.has(k),k);
 });
 test('Land and sea match their previews and award independent bonuses',()=>{
@@ -109,7 +109,8 @@ test('Land and sea match their previews and award independent bonuses',()=>{
     assert.equal(b.variant,A.species(s));assert.equal(b.pattern,A.pattern(s.ch,b.variant));
     b.pattern='aaaa';b.energy=1;A.act(s,0);
     assert.equal(b.energy,b.wet?2:3);
-    A.act(s,0);assert.equal(b.energy,b.wet?3:4);
+    // Hold the next signature turn for a separate test of its counter bonus.
+    b.index=2;A.act(s,0);assert.equal(b.energy,b.wet?3:4);
     let e=s.echo;A.act(s,1);assert.equal(s.echo,e+(b.wet?3:2));
     b.hp=1;A.act(s,0);
     assert.equal(s.bestiary[b.variant],1);
@@ -121,4 +122,78 @@ test('The monster journal tracks every victory across resets and loops',()=>{
   assert(s.bestiary.filter((_,i)=>i%4===3).every(n=>n===1));
   const records=s.bestiary.slice();A.next(s);A.next(s);
   assert.deepEqual(s.bestiary,records);
+});
+
+test('All 12 trails have unique geometry, no duplicate nodes, and both fork paths rejoin',()=>{
+  const shapes=new Set();
+  for(const w of A.worlds){
+    const s=A.fresh(17);s.ch=w.i;
+    const b=Array(39).fill('chest');b[18]='guard';b[38]='boss';A.assign(s,b);
+    const {a,b:alt}=A.points(1000,1000,s),all=[...a,...Object.values(alt)];
+    assert.equal(a.length,39);
+    shapes.add(a.map(p=>Math.round(p.x/50)+'/'+Math.round(p.y/50)).join(';'));
+    for(let p of all)for(let q of all)if(q!==p)assert(Math.hypot(p.x-q.x,p.y-q.y)>70,w.name);
+    const forks=Object.values(A.plan(s).forks);assert(forks.length>=2);
+    for(const f of forks){
+      for(const v of [0,1]){
+        const t=clone(s);t.pos=f.start-1;
+        A.roll(t,1);assert.equal(t.choice.kind,'fork');A.choose(t,v);
+        for(let n=f.start+1;n<f.end;n++){
+          assert.equal(A.branch(t,n),v);
+          assert.equal(A.tile(t,n),v?t.alt[n]:t.board[n]);
+        }
+        assert.equal(A.branch(t,f.end),0);
+        t.nav=4;A.roll(t,f.end-f.start);
+        assert(t.pos===f.end||s.jumps[f.end]===t.pos);
+      }
+    }
+    for(const [x,y] of Object.entries(s.jumps)){
+      assert(!(x<18&&y>18));assert(!A.forkId(s,y));
+      assert.equal(A.tile(s,+x),x<y?'up':'down');
+    }
+  }
+  assert.equal(shapes.size,12);
+});
+test('All 48 named techniques telegraph, resolve, allow counters and can be interrupted',()=>{
+  const names=new Set();
+  for(let ch=0;ch<12;ch++)for(let v=0;v<4;v++){
+    const s=A.fresh(81);A.roll(s,2);s.ch=ch;s.hp=A.max(s);
+    const b=s.battle;
+    Object.assign(b,{boss:v===3,heavy:v===3,variant:v%3,energy:4,index:v===3?2:1,hp:2000,max:2200,turn:3,previousHP:2060,lastMove:0});
+    const m=A.intent(s);assert(m.tech);names.add(m.name);
+    const skip=clone(s),res=A.act(skip,4);assert(res.stun);
+    assert.equal(skip.battle.index,b.index+1);assert(!A.cast(skip));
+    for(let i of [0,1,2,3,5]){
+      const copy=clone(s);copy.echo=8;
+      const skill=A.skill(copy,i);
+      const r=A.act(copy,i);assert(r);
+      assert(r.status.some(text=>text.includes(m.name)),m.name);
+      assert.equal(r.status.some(text=>text.startsWith('破解')),skill.counter,m.name);
+      assert(copy.battle.hp>0&&copy.battle.hp<=copy.battle.max);
+      assert(copy.battle.energy>=0&&copy.battle.energy<=6);
+    }
+  }
+  assert.equal(names.size,48);
+});
+test('Time, fire and silk change later turns, not just damage values',()=>{
+  const s=A.fresh(81);A.roll(s,2);
+  const b=s.battle;
+  Object.assign(b,{hp:900,max:1000,index:1,variant:2,lastMove:0,previousHP:995});
+  s.ch=11;A.act(s,0);assert.equal(b.hp,995);
+  b.index=1;A.act(s,3);assert(b.hp<995);
+  s.ch=10;b.variant=1;b.index=1;A.act(s,0);assert(b.seed);
+  b.hp=1;A.act(s,0);assert(b.reborn&&b.hp===220);
+  s.ch=8;Object.assign(b,{boss:true,heavy:true,index:2,turn:3,hp:800});
+  A.act(s,0);assert.equal(A.skill(s,2).cost,4);
+  A.act(s,0);A.act(s,0);assert.equal(A.skill(s,2).cost,3);
+});
+test('Story interludes survive reloads and never repeat on chapter retries',()=>{
+  const s=A.fresh(4);s.phase='intro';
+  A.prepare(s);assert.equal(s.story.key,'opening');s.story.page=2;
+  const t=clone(s);A.prepare(t);assert.equal(t.story.page,2);
+  A.remember(s);A.next(s);s.pos=37;A.roll(s,1);A.prepare(s);
+  assert.equal(s.story.key,'gate0');
+  A.remember(s);A.prepare(s);assert.equal(s.story,null);
+  s.hp=1;s.battle.index=3;A.act(s,0);A.prepare(s);assert.equal(s.story.key,'rebirth');
+  A.remember(s);A.revive(s,1);s.pos=37;A.roll(s,1);A.prepare(s);assert.equal(s.story,null);
 });

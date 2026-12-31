@@ -24,13 +24,18 @@
   const repairs=s=>Math.round(max(s)*((has(s,'pot')?.60:.35)+(s.core===4?.15:0)));
   const navCost=s=>has(s,'map')?1:2;
   const level=s=>1+s.ch+s.deaths+11*(s.loop-1);
-  const forkId=n=>n>=11&&n<=13?10:n>=27&&n<=29?26:0;
+  const forkId=(s,n)=>Star.plan(s).belongs[n]||0;
   const jump={5:10,19:30,23:9,31:17};
   const jumps=s=>s.jumps||jump;
-  const variations=[jump,{2:14,15:1,21:26,34:30},{3:14,9:7,17:15,22:26,33:30},{1:15,14:4,21:26,25:23}];
-  const branch=(s,n)=>s.routes[forkId(n)]||0;
+  const branch=(s,n)=>s.routes[forkId(s,n)]||0;
   const tile=(s,n,alt=branch(s,n))=>s.cleared[n]?'salvage':(alt?s.alt[n]:s.board[n])||s.board[n];
-  function points(w,h,ch){
+  function points(w,h,s){
+    const ch=s.ch;
+    if(s.layout===2){
+      const P=Star.plan(s),scale=p=>({...p,x:p.x*w,y:p.y*h});
+      return {a:P.a.map(scale),b:Object.fromEntries(Object.entries(P.b).map(([k,v])=>[k,scale(v)]))};
+    }
+    // A previously started board keeps its geometry until the next chapter or revival.
     const a=[],b={};
     const form=ch%3;
     const nudge=(n,f)=>Math.sin(n*1.23+form*2)*f;
@@ -41,7 +46,7 @@
       else{
         const row=Math.floor(i/8),j=i%8-1;
         const x=row===4?20+j*12.8:row%2?85-11.66*j:15+11.66*j;
-        const fork=forkId(i);
+        const fork=forkId(s,i);
         const y=89-row*18.45+nudge(i,fork?.55:1.4)+(i===33?1.6:0)+(i===38?1:0);
         add(x,y+(fork?5:0),i);
         if(fork)b[i]={x:x*w*.01,y:(y-5.35)*h*.01,n:i,alt:1};
@@ -58,13 +63,29 @@
     const h=.49*Math.sin(a*.87+b*.3)+.34*Math.sin(b*1.41-a*.47)+
       .26*Math.sin(a*.89+b*1.8+Math.sin(a))+.18*Math.cos(a*2.5-b)+.07*Math.sin(a*5.3+b*5.2);
     const sea=[.08,.14,-.18,.27,.19,.21,-.28,-.24,-.12,-.18,.2,-.22][id];
-    return h-sea+(y-.5)*.34+Math.max(0,y-.77)*2-Math.max(0,.29-y)*11;
+    const shore=h-sea+(y-.5)*.34+Math.max(0,y-.77)*2-Math.max(0,.29-y)*11;
+    const u=x-.5,v=y-.55,r=Math.sqrt(u*u+v*v*1.4);
+    switch(id){
+      case 0:return shore-1.36*Math.exp(-((x-.68)**2*98+(y-.68)**2*84));
+      case 1:return .56*shore+.5*Math.sin(26*r-2.7);
+      case 2:return shore*.66+.38*Math.cos(x*19+y*5);
+      case 3:return shore*.42-.38*Math.sin(33*r+2*Math.atan2(v,u))-.09;
+      case 4:return shore*.7+.48*Math.cos(32*(y-x*.32)+Math.sin(x*9));
+      case 5:return .66*shore+.51*Math.cos(29*Math.sqrt(u*u*.66+v*v*2));
+      case 6:return .52*shore+.57*Math.cos(27*x)*Math.sin(27*y);
+      case 7:return shore*.52+.4-Math.max(0,1.53-Math.abs(v+.31*u+.07*Math.sin(18*u))*11);
+      case 8:return .68*shore+.38*Math.cos(7*Math.atan2(v,u)+3*r);
+      case 9:return .42*shore+.44*Math.sin(26*x+5*y);
+      case 10:return .44*shore+.52*Math.cos(38*r);
+      case 11:return .38*shore+.54*Math.sin(20*Math.abs(u)+19*Math.abs(v));
+      default:return shore;
+    }
   }
   // The distant ridge is solid. Each guardian has its own arena beyond it.
   const arena=[true,false,true,true,true,true,false,false,false,false,true,false];
-  const nodes=worlds.map(w=>points(1,1,w.i));
+  const nodes=worlds.map(w=>points(1,1,{ch:w.i}));
   function ground(s,n=s.pos,alt=branch(s,n)){
-    const list=nodes[s.ch],p=alt&&list.b[n]||list.a[n],wet=n===38?arena[s.ch]:p.y>=.212&&height(p.x,p.y,s.ch)<0;
+    const list=s.layout===2?Star.plan(s):nodes[s.ch],p=alt&&list.b[n]||list.a[n],wet=n===38?arena[s.ch]:p.y>=.212&&height(p.x,p.y,s.ch)<0;
     return {wet,name:terrainNames[s.ch][wet?1:0],effect:wet?'精准防御额外获得 1 共鸣。':'每场首次流星拳额外获得 1 能量。'};
   }
   function species(s,n=s.pos,alt=branch(s,n)){
@@ -81,17 +102,15 @@
       [1,2,3,4,6,7,8,14,15,17,20,21,25,32].forEach((n,i)=>b[n]=bag[i]);
       if(s.ch>=4)b[14]='elite';
     }
-    s.jumps=variations[(s.ch+s.runs)%variations.length];
-    if(s.jumps!==jump)Object.assign(b,{5:'bet',19:'forge',23:'chest',31:'event'});
-    for(const [n,d] of Object.entries(s.jumps))b[n]=n<d?'up':'down';
-    s.board=b;s.alt={11:'fight',12:'elite',13:'forge',27:'elite',28:'relic',29:'fight'};
+    Object.assign(b,{5:'bet',10:'event',19:'forge',23:'chest',26:'fight',31:'event'});
+    Star.assign(s,b);
   }
   function heal(s,n){const v=Math.min(max(s)-s.hp,Math.round(n));s.hp+=v;return v}
   function nav(s,n){s.nav=clamp(s.nav+n,0,9)}
   function packs(s,n){s.packs=clamp(s.packs+n,0,5)}
   function start(s){
     s.pos=0;s.routes={};s.cleared={};s.gear=[];s.skills=[];s.echo=0;s.hp=max(s);s.nav=2+(s.ch===0?1:0)+(s.core===11?2:0);s.packs=1+(s.ch===11&&s.runs>0?1:0);
-    s.phase='board';s.battle=null;s.choice=null;s.last=0;s.steps=0;s.events=[];s.log=[];s.used={};
+    s.phase='board';s.battle=null;s.choice=null;s.last=0;s.boon='';s.steps=0;s.events=[];s.log=[];s.used={};
     map(s);push(s,world(s).intro);
   }
   function fresh(seed=Math.floor(Math.random()*4294967296)){
@@ -182,7 +201,7 @@
     push(s,'抵达 '+n+' 号 · '+tiles[k][0]);
     switch(k){
       case 'salvage':s.coins+=6;push(s,'沿路拾取 · 星砂 +6');break;
-      case 'up':if(s.core===11)heal(s,max(s)*.25);s.pos=jumps(s)[n];trail.push({jump:true,n:s.pos});if([10,26].includes(s.pos)&&s.routes[s.pos]===undefined)fork(s);else landing(s,trail);break;
+      case 'up':if(s.core===11)heal(s,max(s)*.25);s.pos=jumps(s)[n];trail.push({jump:true,n:s.pos});if(Star.plan(s).forks[s.pos]&&s.routes[s.pos]===undefined)fork(s);else landing(s,trail);break;
       case 'down':choice(s,'down','引力漩涡','脚下失稳！可以消耗一次校准，或跟随引力流滑回旧路。',[
         opt('稳住脚步','消耗 1 校准，停留在本格','brake'),opt('随波下滑','退至 '+jumps(s)[n]+' 号格，重新结算落点','fall',jumps(s)[n]),...(s.core===2?[opt('逆转引力','消耗核心能量，免费前进 4 格','jump',4)]:[])]);break;
       case 'shop':shop(s);break;
@@ -197,15 +216,14 @@
   }
   function fork(s){
     s.cleared[s.pos]=true;
-    choice(s,'fork','选择路线','前方两条路线会在第 '+(s.pos+4)+' 格汇合。'+(s.steps?'本次还将继续前进 '+s.steps+' 格。':'选择后停留在分岔口。'),[
-      opt('补给路线','立即恢复 18% 生命。沿途多为补给与事件。','route',0),
-      opt('突袭路线','立即获得 2 点共鸣与 18 星砂，有机会挑战精英。','route',1)]);
+    const f=Star.plan(s).forks[s.pos];
+    choice(s,'fork',Star.plan(s).name+' · 岔路','两条路在第 '+f.end+' 格汇合。'+(s.steps?'选好后继续前进 '+s.steps+' 格。':'选好后停在这里，等待下次掷骰。'),Star.routes(s));
   }
   function advance(s,n,trail){
     s.steps=n;
     while(s.steps>0&&s.pos<38){
       s.pos++;s.steps--;trail.push({n:s.pos});
-      if([10,26].includes(s.pos)&&s.routes[s.pos]===undefined){fork(s);return}
+      if(Star.plan(s).forks[s.pos]&&s.routes[s.pos]===undefined){fork(s);return}
       if(s.pos===18&&!s.cleared[18])break;
     }
     landing(s,trail);
@@ -276,27 +294,30 @@
     s.battle={name,kind,boss,heavy,hp,max:hp,power,variant,turn:1,pattern:boss?w.a:pattern(s.ch,variant,heavy),index:0,angry:false,
       firstFist:true,wet:ground(s).wet,shield:boss&&s.ch===0?Math.round(hp*.16):0,burn:s.ch===8?1:0,cd:0,corrode:s.ch===8?1:0,charged:false,rails:0,strikes:0,broken:0,
       energy:clamp(2+(s.hull===0?1:0)+(s.ch===3?1:0)+(has(s,'bat')?2:0)-(has(s,'force')?1:0),0,6)};
+    if(s.boon==='energy')s.battle.energy=Math.min(6,s.battle.energy+3);
+    s.battle.impact=s.boon==='impact';s.boon='';
     s.phase='battle';s.echo=Math.min(8,s.echo+([10,11].includes(s.ch)?2:0)+(has(s,'nova')?3:0)+(s.core===10?2:0));push(s,'交战 · '+name);
   }
   function intent(s){
-    const b=s.battle,w=world(s),k=b.pattern[b.index%b.pattern.length];
+    const b=s.battle,tech=Star.cast(s),k=tech?'x':b.pattern[b.index%b.pattern.length];
     const p=b.power*(b.angry?1.18:1)*(1+(b.boss&&b.angry&&s.ch===7?b.index*.04:0)+Math.max(0,b.turn-15)*.10);
-    const raw=Math.round(moves[k][1]*p*(b.charged?1.5:1));
+    const raw=Math.round((tech?(b.heavy?.96:.83):moves[k][1])*p*(b.charged?1.5:1));
     const dmg=raw===0?0:Math.max(1,Math.round(raw*(has(s,'shell')?.84:1)*(has(s,'pad')&&b.turn<3?.65:1)*(s.core===0&&b.turn===1?.5:1))-(!b.broken?Math.min(armor(s),Math.floor(raw*.32)):0));
     const guard=Math.round(p*1.6);
     const note=({s:'获得 '+guard+' 护盾',g:'下次命中伤害 +50%',l:'命中后吸取生命',e:'命中后破甲 2 回合',c:'命中后附加腐蚀',d:'命中后抽取能量'})[k]||'';
-    return {k,name:moves[k][0],dmg,guard,note};
+    return {k,tech,name:tech?tech.name:moves[k][0],dmg,guard,note:tech?tech.hint:note};
   }
   const fistCharge=s=>1+(has(s,'flux')?1:0)+(s.battle.firstFist&&!s.battle.wet?1:0);
   function skill(s,i){
-    const b=s.battle,plus=s.skills.includes(i),base=atk(s),turn=b.turn,cost=[0,0,s.core===9&&b.rails<2?2:3,2,2,0][i];
+    const b=s.battle,plus=s.skills.includes(i),base=atk(s),turn=b.turn,cost=[0,0,s.core===9&&b.rails<2?2:3,2,2,0][i]+(b.web&&[2,3,4].includes(i)?1:0);
     const power=[(has(s,'laser')?1.4:1)*(plus?1.35:1)*(s.ch===9&&turn%2?1.25:1),
       (1.42+(has(s,'plate')?.65:0)+(s.hull===2?.55:0))*(plus?1.45:1)*(s.ch===9&&turn%2===0?1.25:1),
       2.65*(has(s,'gun')?1.42:1)*(plus?1.4:1),plus?1.4:1,.65,3.35*(s.hull===1?1.35:1)][i];
     const mult=i===1?1:(has(s,'cross')&&b.hp<=b.max*.5?1.32:1)*(has(s,'coil')&&b.burn?1.4:1)*(s.core===7&&s.hp<=max(s)*.4?1.35:1);
     const value=Math.round(base*power*mult);
-    const desc=['能量 +'+fistCharge(s),'能量 +2 · 反击','无视护盾','灼烧 '+(plus?5:3)+' 回合','阻断敌方行动','穿盾 · 消耗共鸣'][i];
-    return {i,value,cost,desc,plus,name:actions[i],disabled:b.energy<cost||i===4&&b.cd>0||i===5&&s.echo<8};
+    const desc=['能量 +'+fistCharge(s),'能量 +2 · 反击','无视护盾','灼烧 '+(plus?5:3)+' 回合',Star.cast(s)?'打断招牌技':'推迟敌方行动','穿盾 · 消耗共鸣'][i];
+    const tech=Star.cast(s),counter=!!tech&&(i===4||Star.meets(s,i,cost,tech));
+    return {i,value,cost,desc,plus,counter,name:actions[i],disabled:b.energy<cost||i===4&&b.cd>0||i===5&&s.echo<8};
   }
   function die(s,by){
     s.hp=0;s.deaths++;s.runs++;s.phase='dead';s.cause=by;s.battle=null;s.choice=null;
@@ -326,6 +347,7 @@
     if(s.phase!=='battle'||!Number.isInteger(i)||i<0||i>5||skill(s,i).disabled)return;
     const a=skill(s,i),m=intent(s),p=atk(s),id=b.boss?s.ch:-1,def=i===1,stun=i===4,ult=i===5;
     const r={i,attack:0,taken:0,block:0,dot:0,crit:false,stun,k:m.k,enemy:m.name,status:[],title:actions[i]};
+    const hpBefore=b.hp,shieldBefore=b.shield;
     const note=t=>r.status.push(t);
     const energy=n=>b.energy=clamp(b.energy+n,0,6);
     const dmg=(x,pierce=false)=>{
@@ -336,13 +358,15 @@
     s.turns++;
     energy(-a.cost);
     if(!i){energy(fistCharge(s));b.firstFist=false}
-    if(def){energy(2);b.corrode=0;b.broken=0}
+    if(def){energy(2);b.corrode=0;b.broken=0;b.ember=0}
+    if(b.web)b.web--;
+    if(b.ember){r.dot+=Math.round(b.power*.33);b.ember--;note('余烬')}
     if(stun)b.cd=has(s,'pulse')?3:4;
     s.echo=ult?0:Math.min(8,s.echo+1+(stun&&a.plus?2:0));
     if(!def){
       r.crit=random(s)<critical(s);b.strikes++;
       if(r.crit&&has(s,'drain'))heal(s,max(s)*.04);
-      const bonus=(b.strikes===1&&has(s,'ram')?1:0)+(has(s,'echo')&&b.strikes%4===0?.9:0);
+      const bonus=(b.strikes===1&&b.impact?1:0)+(b.strikes===1&&has(s,'ram')?1:0)+(has(s,'echo')&&b.strikes%4===0?.9:0);
       dmg(a.value*(r.crit?1.6:1)+bonus*p,i===2||ult);
       if(i===2){
         b.rails=(b.rails||0)+1;
@@ -392,6 +416,7 @@
           if(m.k==='c'||id===3){b.corrode=3;note('腐蚀')}
         }
       }
+      if(b.hp>0&&m.tech)Star.resolve(s,r,m,a,p,dmg,energy,note);
       if(b.hp>0&&b.boss){
         if(id===1&&b.turn%3===0)b.shield+=b.power;
         if(id===4&&!fire&&b.hp<b.max){b.hp=Math.min(b.max,b.hp+Math.ceil(b.max*.035));note('再生')}
@@ -399,7 +424,13 @@
         if((id===10&&b.turn%3===0&&!def)||(id===5&&b.turn%4===0)){r.dot+=Math.round(b.power*.55);note('风暴')}
       }
       b.index++;
-    }else if(stun)note('阻断');
+    }else if(stun){
+      if(m.tech){b.index++;note('打断 · '+m.name)}else note('阻断');
+    }
+    b.previousHP=hpBefore;b.previousShield=shieldBefore;b.lastMove=i;
+    if(b.hp<=0&&b.seed&&!b.reborn){
+      b.hp=Math.ceil(b.max*.22);b.seed=false;b.reborn=true;b.burn=0;note('火种复燃');
+    }
     if(b.corrode>0&&b.hp>0){b.corrode--;r.dot+=Math.round(max(s)*.035)}
     s.hp-=r.taken+r.dot;
     if(b.hp>0&&b.boss&&b.hp<=b.max/2&&!b.angry){
@@ -438,5 +469,5 @@
       s.ch=0;s.core=11;s.runs=0;s.loop++;s.warp=false;s.coins=45;start(s);s.phase='intro';
     }
   }
-  Object.assign(Star,{pattern,points,height,ground,species,clamp,random,pick,world,max,atk,armor,critical,repairs,hullOK,navCost,level,forkId,jump,jumps,setCore,branch,tile,fresh,outfit,roll,can,choose,use,intent,skill,act,boostOptions,revive,next,has});
+  Object.assign(Star,{fistCharge,pattern,points,height,ground,species,clamp,random,pick,world,max,atk,armor,critical,repairs,hullOK,navCost,level,forkId,jump,jumps,setCore,branch,tile,fresh,outfit,roll,can,choose,use,intent,skill,act,boostOptions,revive,next,has});
 })();

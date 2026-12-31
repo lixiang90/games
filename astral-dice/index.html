@@ -7,10 +7,21 @@
 <meta name="description" content="化身星行者岚，掷骰探索异星大陆与海洋，以超能力对战怪兽，带着遗物和星核寻找回家的路。">
 <title>星骰归途 · ASTRAL DICE</title>
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<div id="game">
+<div id="welcome">
+  <canvas id="panorama" aria-hidden="true"></canvas>
+  <div id="titleNav"></div>
+  <div class="mast">
+    <div class="wordmark"><img src="assets/mark.svg" alt=""><h1>星骰<span>归途</span></h1></div>
+    <div class="enTitle">ASTRAL DICE</div>
+    <p>当整个地球只剩下六秒，<br>你会往哪里掷出第一颗骰子？</p>
+    <div id="begin"></div>
+  </div>
+  <div class="openingFoot">TITAN　/　琥珀海岸<i></i>01</div>
+</div>
+<div id="game" hidden>
   <header>
     <button class="brand" data-do="atlas" title="太阳系星图"><img src="assets/mark.svg" alt=""><strong>星骰<span>归途</span><small>ASTRAL DICE</small></strong></button>
     <nav id="nav"></nav>
@@ -32,13 +43,17 @@
 <div id="toast" role="status"></div>
 <input type="file" hidden id="import" accept="application/json,.json">
 <noscript>请启用 JavaScript 后开始冒险。</noscript>
-<script src="js/data.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/art.js"></script>
-<script src="js/terrain.js"></script>
-<script src="js/actors.js"></script>
-<script src="js/icons.js"></script>
-<script src="js/scene.js"></script>
-<script src="js/app.js"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/routes.js?v=2"></script>
+<script src="js/techniques.js?v=2"></script>
+<script src="js/engine.js?v=2"></script>
+<script src="js/art.js?v=2"></script>
+<script src="js/terrain.js?v=2"></script>
+<script src="js/actors.js?v=2"></script>
+<script src="js/icons.js?v=2"></script>
+<script src="js/scene.js?v=2"></script>
+<script src="js/story.js?v=2"></script>
+<script src="js/cinema.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>
