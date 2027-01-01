@@ -109,8 +109,8 @@
     s.savedAt=Date.now();expected=JSON.stringify(s);storeRaw(slot,expected);
     if(manual&&!volatile.has(slot))notice('已保存到存档 '+fmt(slot));
   }
-  function download(i=slot){
-    const raw=i===slot&&!titleMode?JSON.stringify(s):readRaw(i);if(!raw)return;
+  function download(i=slot,snapshot){
+    const raw=snapshot!==undefined?snapshot:(i===slot&&!titleMode?JSON.stringify(s):readRaw(i));if(!raw)return;
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='星骰归途-'+fmt(i)+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500);
   }
@@ -179,7 +179,7 @@
     const title=({copy:'另存到',delete:'删除',import:'导入到'})[action]+'存档 '+fmt(i);
     const summary=action==='import'?slotSummary(pending):action==='copy'?slotSummary(s):'';
     dialog(title,`<p>${summary}</p><p>${action==='delete'?'删除后无法在本机恢复。':raw?'将覆盖这个位置的原有进度。':'将写入这个空位。'}</p>
-      <div class="row wrap">${btn('slots','取消','action')}${raw?btn('backup:'+i,'导出原档','minor'):''}${btn('acceptSlot',action==='delete'?'确认删除':'确认写入','danger')}</div>`);
+      <div class="row wrap">${btn('slots','取消','action')}${raw?btn('backupOriginal:'+i,'导出原档','minor'):''}${btn('acceptSlot',action==='delete'?'确认删除':'确认写入','danger')}</div>`);
   }
   function confirmWrite(){
     if(!slotConfirm)return;
@@ -491,6 +491,8 @@
       case 'open':if(v===slot&&!bad){statusDialog()}else openSlot(v);return;
       case 'copy':case 'delete':confirmSlot(k,v);return;
       case 'backup':download(v);return;
+      // The confirmation protects these exact bytes, not this tab's current progress.
+      case 'backupOriginal':if(slotConfirm?.i===v)download(v,slotConfirm.raw);return;
       case 'acceptSlot':confirmWrite();return;
       case 'journal':journal();return;
       case 'replay':if(s.read.includes(q)){replay={key:q,page:0};storyPanel()}return;
